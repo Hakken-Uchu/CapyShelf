@@ -13,10 +13,11 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="CapyShelf" />
+  <style>@media (max-width:600px){.top-pill{padding:7px 10px !important;font-size:12px !important}}</style>
 </head>
 <body>
-<a href="https://uchulab.dev" aria-label="Retour à UchuLab" style="position:fixed;top:12px;left:12px;z-index:9999;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;font:600 13px/1 system-ui,sans-serif;text-decoration:none;backdrop-filter:blur(6px);box-shadow:0 4px 14px rgba(0,0,0,.35);background:rgba(5,38,46,.85);color:#ffd9a8;border:1px solid rgba(255,145,0,.65)">← UchuLab</a>
-<button id="install" type="button" aria-describedby="install-help" style="position:fixed;top:12px;right:12px;z-index:9999;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;font:600 13px/1 system-ui,sans-serif;cursor:pointer;backdrop-filter:blur(6px);box-shadow:0 4px 14px rgba(0,0,0,.35);background:rgba(5,38,46,.85);color:#99f6e4;border:1px solid rgba(45,212,191,.65)">📲 Installer l'app</button>
+<a class="top-pill" href="https://uchulab.dev" aria-label="Retour à UchuLab" style="position:fixed;top:12px;left:12px;z-index:9999;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;font:600 13px/1 system-ui,sans-serif;text-decoration:none;backdrop-filter:blur(6px);box-shadow:0 4px 14px rgba(0,0,0,.35);background:rgba(5,38,46,.85);color:#ffd9a8;border:1px solid rgba(255,145,0,.65)">← UchuLab</a>
+<div style="position:fixed;top:12px;right:12px;z-index:9999;display:flex;gap:8px"><button id="share" class="top-pill" type="button" aria-live="polite" style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;font:600 13px/1 system-ui,sans-serif;cursor:pointer;backdrop-filter:blur(6px);box-shadow:0 4px 14px rgba(0,0,0,.35);background:rgba(5,38,46,.85);color:#a7f3c9;border:1px solid rgba(77,159,107,.75)">↗ Partager</button><button id="install" class="top-pill" type="button" aria-describedby="install-help" style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;font:600 13px/1 system-ui,sans-serif;cursor:pointer;backdrop-filter:blur(6px);box-shadow:0 4px 14px rgba(0,0,0,.35);background:rgba(5,38,46,.85);color:#99f6e4;border:1px solid rgba(45,212,191,.65)">📲 Installer l'app</button></div>
 <p id="install-help" role="status" hidden style="position:fixed;top:52px;right:12px;z-index:9999;max-width:min(320px,calc(100vw - 24px));margin:0;padding:12px 14px;border-radius:14px;font:500 13px/1.45 system-ui,sans-serif;backdrop-filter:blur(6px);box-shadow:0 4px 14px rgba(0,0,0,.35);background:rgba(5,38,46,.94);color:#e6f5ec;border:1px solid rgba(45,212,191,.65)">Dans Chrome, touche <strong>⋮</strong> en haut à droite, puis <strong>Installer l'application</strong> ou <strong>Ajouter à l'écran d'accueil</strong>.</p>
   <main id="app"></main>
   <script>
@@ -39,6 +40,36 @@
       deferredPrompt.prompt();
       await deferredPrompt.userChoice;
       deferredPrompt = null;
+    });
+    const shareBtn = document.getElementById('share');
+    shareBtn.addEventListener('click', async () => {
+      const url = 'https://capyshelf.vercel.app';
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: 'CapyShelf', url });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      let copied = false;
+      try {
+        await navigator.clipboard.writeText(url);
+        copied = true;
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = url;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { copied = document.execCommand('copy'); } catch {}
+        ta.remove();
+      }
+      if (copied) {
+        shareBtn.textContent = '✓ Lien copié';
+        setTimeout(() => { shareBtn.textContent = '↗ Partager'; }, 2000);
+      }
     });
     window.addEventListener('appinstalled', () => { deferredPrompt = null; installHelp.hidden = true; });
   </script>
