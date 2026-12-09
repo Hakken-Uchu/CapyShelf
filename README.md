@@ -42,6 +42,17 @@ versionnées dans Git. Au build, `scripts/fetch-covers.mjs` les télécharge
 automatiquement depuis le site déployé (seules les manquantes) ; en local,
 lance `npm run fetch-covers` une fois avant `npm run dev`.
 
+## PWA
+
+CapyShelf est installable en appli (manifest `public/manifest.webmanifest`,
+icônes `public/icons/`, bouton « Installer l'app » toujours visible).
+Le service worker (`public/sw.js`) est en network-first : jamais de version
+périmée quand le réseau répond, et les covers ne sont pas mises en cache.
+
+Le framework Vite est déclaré dans `vercel.json` (build `npm run build`,
+sortie `dist`) pour qu'un push GitHub ne déploie jamais le site en statique
+brut sans les covers.
+
 ## Notes
 
 - Les 1 000 images de boîtes vivent dans `public/covers/` (~34 Mo au total),

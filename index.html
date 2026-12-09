@@ -6,10 +6,42 @@
   <title>CapyShelf — Devine la boîte de jeu</title>
   <meta name="description" content="CapyShelf : devine le jeu de société culte derrière la boîte pixelisée, en solo ou en room multijoueur entre potes." />
   <meta name="theme-color" content="#05262e" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="CapyShelf" />
 </head>
 <body>
 <a href="https://uchulab.dev" aria-label="Retour à UchuLab" style="position:fixed;top:12px;left:12px;z-index:9999;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;font:600 13px/1 system-ui,sans-serif;text-decoration:none;backdrop-filter:blur(6px);box-shadow:0 4px 14px rgba(0,0,0,.35);background:rgba(5,38,46,.85);color:#ffd9a8;border:1px solid rgba(255,145,0,.65)">← UchuLab</a>
+<button id="install" type="button" aria-describedby="install-help" style="position:fixed;top:12px;right:12px;z-index:9999;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;font:600 13px/1 system-ui,sans-serif;cursor:pointer;backdrop-filter:blur(6px);box-shadow:0 4px 14px rgba(0,0,0,.35);background:rgba(5,38,46,.85);color:#99f6e4;border:1px solid rgba(45,212,191,.65)">📲 Installer l'app</button>
+<p id="install-help" role="status" hidden style="position:fixed;top:52px;right:12px;z-index:9999;max-width:min(320px,calc(100vw - 24px));margin:0;padding:12px 14px;border-radius:14px;font:500 13px/1.45 system-ui,sans-serif;backdrop-filter:blur(6px);box-shadow:0 4px 14px rgba(0,0,0,.35);background:rgba(5,38,46,.94);color:#e6f5ec;border:1px solid rgba(45,212,191,.65)">Dans Chrome, touche <strong>⋮</strong> en haut à droite, puis <strong>Installer l'application</strong> ou <strong>Ajouter à l'écran d'accueil</strong>.</p>
   <main id="app"></main>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+    }
+    let deferredPrompt = null;
+    const installBtn = document.getElementById('install');
+    const installHelp = document.getElementById('install-help');
+    window.addEventListener('beforeinstallprompt', (event) => {
+      event.preventDefault();
+      deferredPrompt = event;
+    });
+    installBtn.addEventListener('click', async () => {
+      if (!deferredPrompt) {
+        installHelp.hidden = !installHelp.hidden;
+        return;
+      }
+      installHelp.hidden = true;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+    });
+    window.addEventListener('appinstalled', () => { deferredPrompt = null; installHelp.hidden = true; });
+  </script>
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>
