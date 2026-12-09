@@ -1,0 +1,18 @@
+{
+  "dependencies": {
+    "@supabase/supabase-js": "^2.45.0"
+  },
+  "devDependencies": {
+    "vite": "^5.4.0"
+  },
+  "name": "capyshelf",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/fetch-covers.mjs && vite build",
+    "dev": "vite",
+    "preview": "vite preview",
+    "fetch-covers": "node scripts/fetch-covers.mjs"
+  },
+  "type": "module",
+  "version": "1.0.0"
+}
